@@ -418,7 +418,7 @@ if (selectedMember) {
       <main className="dashboard">
 
         {/* WELCOME */}
-        <section className="welcome">
+<section className={`welcome ${activeTab !== 'Home' ? 'tab-hidden' : ''}`}>
           <div>
             <h2>Welcome Back! 👋</h2>
             <p>Manage your room expenses easily.</p>
@@ -433,7 +433,7 @@ if (selectedMember) {
         </section>
 
         {/* DASHBOARD CARDS */}
-        <section className="stats-grid">
+        <section className={`stats-grid ${activeTab !== 'Home' ? 'tab-hidden' : ''}`}>
           <div className="stat-card purple">
             <span>Total Expenses</span>
             <h2>{formatMoney(totalExpense)}</h2>
@@ -464,7 +464,7 @@ if (selectedMember) {
         </section>
 
         {/* ADD EXPENSE */}
-        <section className="panel">
+        <section className={`panel ${activeTab !== 'Home' ? 'tab-hidden' : ''} desktop-expense-panel`}>
           <h2>➕ Add New Expense</h2>
 
           <div className="form-grid">
@@ -521,7 +521,7 @@ if (selectedMember) {
         </section>
 
         {/* MEMBERS */}
-        <section className="panel" id="members-section">
+        <section className={`panel ${activeTab !== 'Members' ? 'tab-hidden' : ''}`} id="members-section">
           <h2>👥 Room Members</h2>
 
           <div className="member-form">
@@ -575,7 +575,7 @@ if (selectedMember) {
         </section>
 
         {/* MONTHLY REPORT */}
-        <section className="panel" id="reports-section">
+        <section className={`panel ${activeTab !== 'Reports' ? 'tab-hidden' : ''}`} id="reports-section">
           <h2>📊 Monthly Report</h2>
 
           <label>Select Month</label>
@@ -592,7 +592,7 @@ if (selectedMember) {
         </section>
 
         {/* CATEGORY CHART */}
-        <section className="panel">
+        <section className={`panel ${activeTab !== 'Reports' ? 'tab-hidden' : ''}`}>
           <h2>📈 Category Report</h2>
 
           <div className="chart-layout">
@@ -625,7 +625,7 @@ if (selectedMember) {
         </section>
 
         {/* MEMBER REPORT */}
-        <section className="panel">
+        <section className={`panel ${activeTab !== 'Reports' ? 'tab-hidden' : ''}`}>
           <h2>👤 Member Expense Report</h2>
 
           {memberTotals.map(member => (
@@ -637,7 +637,7 @@ if (selectedMember) {
         </section>
 
         {/* EXPENSE HISTORY */}
-        <section className="panel">
+        <section className={`panel ${activeTab !== 'Reports' ? 'tab-hidden' : ''}`}>
           <h2>📋 Expense History</h2>
 
           <label>Filter Category</label>
@@ -690,7 +690,7 @@ if (selectedMember) {
         </section>
 
         {/* PROFILE & SETTINGS */}
-        <section className="panel"id="setting-section">
+        <section className={`panel ${activeTab !== 'Settings' ? 'tab-hidden' : ''}`} id="settings-section">
           <h2>⚙️ Profile & Settings</h2>
 
           <label>App Name</label>
@@ -712,7 +712,7 @@ if (selectedMember) {
           className={`nav-item ${activeTab === 'Home' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('Home')
-            window.scrollTo({ top: 0, behavior: 'smooth' })
+            
           }}
         >
           <span className="nav-icon">⌂</span>
@@ -723,9 +723,7 @@ if (selectedMember) {
           className={`nav-item ${activeTab === 'Members' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('Members')
-            document.getElementById('members-section')?.scrollIntoView({
-              behavior: 'smooth'
-            })
+            
           }}
         >
           <span className="nav-icon">♙</span>
@@ -744,9 +742,7 @@ if (selectedMember) {
           className={`nav-item ${activeTab === 'Reports' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('Reports')
-            document.getElementById('reports-section')?.scrollIntoView({
-              behavior: 'smooth'
-            })
+            
           }}
         >
           <span className="nav-icon">▥</span>
@@ -757,9 +753,7 @@ if (selectedMember) {
           className={`nav-item ${activeTab === 'Settings' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('Settings')
-            document.getElementById('settings-section')?.scrollIntoView({
-              behavior: 'smooth'
-            })
+            
           }}
         >
           <span className="nav-icon">⚙</span>

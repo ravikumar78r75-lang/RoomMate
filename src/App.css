@@ -778,3 +778,14 @@ button, input, select {
   font-weight: bold;
   cursor: pointer;
 }
+/* Mobile Tab Navigation */
+@media (max-width: 767px) {
+  .tab-hidden {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .desktop-expense-panel {
+    display: none !important;
+  }
+}
