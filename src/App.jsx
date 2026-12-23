@@ -9,8 +9,60 @@ const loadData = (key, fallback) => {
     return fallback
   }
 }
+const translations = {
+  en: {
+    home: 'Home',
+    members: 'Members',
+    reports: 'Reports',
+    settings: 'Settings',
+    addExpense: 'Add Expense',
+    totalExpenses: 'Total Expenses',
+    language: 'Language',
+    selectLanguage: 'Select Language',
+    save: 'Save',
+    cancel: 'Cancel',
+    expenses: 'Expenses',
+    profile: 'Profile',
+    logout: 'Logout'
+  },
+
+  hi: {
+    home: 'होम',
+    members: 'सदस्य',
+    reports: 'रिपोर्ट',
+    settings: 'सेटिंग्स',
+    addExpense: 'खर्च जोड़ें',
+    totalExpenses: 'कुल खर्च',
+    language: 'भाषा',
+    selectLanguage: 'भाषा चुनें',
+    save: 'सेव करें',
+    cancel: 'रद्द करें',
+    expenses: 'खर्चे',
+    profile: 'प्रोफाइल',
+    logout: 'लॉग आउट'
+  },
+
+  hinglish: {
+    home: 'Home',
+    members: 'Members',
+    reports: 'Reports',
+    settings: 'Settings',
+    addExpense: 'Kharcha Add Karo',
+    totalExpenses: 'Total Kharcha',
+    language: 'Language',
+    selectLanguage: 'Language Chuno',
+    save: 'Save Karo',
+    cancel: 'Cancel',
+    expenses: 'Kharcha',
+    profile: 'Profile',
+    logout: 'Logout'
+  }
+}
 
 function App() {
+  const t = (key) => {
+  return translations[language]?.[key] || translations.en[key] || key
+}
   const [members, setMembers] = useState(() =>
     loadData('roommate_members', [
       'Ravi',
@@ -49,6 +101,13 @@ const [memberProfiles, setMemberProfiles] = useState(() =>
 
   const [filter, setFilter] = useState('All')
   const [darkMode, setDarkMode] = useState(false)
+  const [language, setLanguage] = useState(() =>
+  loadData('roommate_language', 'en')
+)
+
+useEffect(() => {
+  localStorage.setItem('roommate_language', JSON.stringify(language))
+}, [language])
 const [activeTab, setActiveTab] = useState('Home')
 const [showExpenseModal, setShowExpenseModal] = useState(false)
   useEffect(() => {
@@ -262,7 +321,7 @@ const [showExpenseModal, setShowExpenseModal] = useState(false)
     `₹${Number(value).toLocaleString('en-IN')}`
   if (showAddMemberPage) {
   return (
-    <div className="app-container">
+   <div className={`app-container ${darkMode ? 'dark-mode' : ''}`}>
       <div className="member-form-page">
 
         <button
@@ -351,8 +410,19 @@ if (selectedMember) {
     .filter(expense => expense.paidBy === selectedMember)
     .reduce((total, expense) => total + Number(expense.amount), 0)
 
+  const allExpenses = expenses.reduce(
+    (total, expense) => total + Number(expense.amount),
+    0
+  )
+
+  const yourShare = members.length
+    ? allExpenses / members.length
+    : 0
+
+  const balance = totalPaid - yourShare
+
   return (
-    <div className="app-container">
+    <div className={`app-container ${darkMode ? 'dark' : ''}`}>
       <div className="member-form-page">
 
         <button
@@ -375,10 +445,63 @@ if (selectedMember) {
         </h1>
 
         <p style={{ textAlign: 'center' }}>
-          RoomMate Member
+          RoomMate Member Dashboard
         </p>
 
+        <h3>Expense Dashboard</h3>
+
+        <div className="stats-grid">
+          <div className="stat-card purple">
+            <span>Total Paid</span>
+            <h2>{formatMoney(totalPaid)}</h2>
+          </div>
+
+          <div className="stat-card cyan">
+            <span>Your Share</span>
+            <h2>{formatMoney(yourShare)}</h2>
+          </div>
+
+          <div className="stat-card green">
+            <span>You Get</span>
+            <h2>{formatMoney(Math.max(balance, 0))}</h2>
+          </div>
+
+          <div className="stat-card orange">
+            <span>You Owe</span>
+            <h2>{formatMoney(Math.max(-balance, 0))}</h2>
+          </div>
+        </div>
+
         <h3>Personal Information</h3>
+        <h3>My Expense History</h3>
+
+<div className="expense-list">
+  {expenses.filter(
+    expense => expense.paidBy === selectedMember
+  ).length === 0 ? (
+    <p>No expenses added by this member.</p>
+  ) : (
+    expenses
+      .filter(expense => expense.paidBy === selectedMember)
+      .map(expense => (
+        <div className="expense-row" key={expense.id}>
+          <div className="expense-info">
+            <div>
+              <strong>{expense.title}</strong>
+              <small>
+                {expense.category || 'Other'}
+              </small>
+              <small>
+                {new Date(expense.date).toLocaleDateString('en-IN')}
+              </small>
+            </div>
+          </div>
+
+          <strong>{formatMoney(expense.amount)}</strong>
+        </div>
+      ))
+  )}
+</div>
 
         <p>
           <strong>Mobile:</strong> {profile.phone || 'Not added'}
@@ -386,12 +509,6 @@ if (selectedMember) {
 
         <p>
           <strong>Role:</strong> {profile.role || 'Not added'}
-        </p>
-
-        <h3>Expense Summary</h3>
-
-        <p>
-          <strong>Total Paid:</strong> ₹{totalPaid.toLocaleString('en-IN')}
         </p>
 
       </div>
@@ -420,8 +537,21 @@ if (selectedMember) {
         {/* WELCOME */}
 <section className={`welcome ${activeTab !== 'Home' ? 'tab-hidden' : ''}`}>
           <div>
-            <h2>Welcome Back! 👋</h2>
-            <p>Manage your room expenses easily.</p>
+           <h2>
+  {language === 'hi'
+    ? 'वापस स्वागत है! 👋'
+    : language === 'hinglish'
+    ? 'Welcome Back! 👋'
+    : 'Welcome Back! 👋'}
+</h2>
+
+<p>
+  {language === 'hi'
+    ? 'अपने कमरे के खर्च आसानी से मैनेज करें।'
+    : language === 'hinglish'
+    ? 'Apne room ke expenses aasani se manage karo.'
+    : 'Manage your room expenses easily.'}
+</p>
           </div>
 
           <button
@@ -691,9 +821,9 @@ if (selectedMember) {
 
         {/* PROFILE & SETTINGS */}
         <section className={`panel ${activeTab !== 'Settings' ? 'tab-hidden' : ''}`} id="settings-section">
-          <h2>⚙️ Profile & Settings</h2>
+          <h2>⚙️ {t('settings')} & {t('profile')}</h2>
 
-          <label>App Name</label>
+          <label>{language === 'hi' ? 'ऐप का नाम' : language === 'hinglish' ? 'App Ka Naam' : 'App Name'}</label>
           <input
             type="text"
             value={appName}
@@ -701,7 +831,29 @@ if (selectedMember) {
             placeholder="Enter App Name"
           />
 
-          <p>Change your RoomMate app name.</p>
+          <p>
+  {language === 'hi'
+    ? 'अपने RoomMate ऐप का नाम बदलें।'
+    : language === 'hinglish'
+    ? 'Apne RoomMate app ka naam badlo.'
+    : 'Change your RoomMate app name.'}
+</p>
+          <div className="language-settings">
+
+  <label>🌐 Language / भाषा</label>
+
+  <select
+    value={language}
+    onChange={e => setLanguage(e.target.value)}
+  >
+    <option value="en">English</option>
+    <option value="hi">हिंदी (Hindi)</option>
+    <option value="hinglish">Hinglish</option>
+  </select>
+
+  <p>{t('selectLanguage')}</p>
+
+</div>
         </section>
 
       </main>
@@ -716,7 +868,7 @@ if (selectedMember) {
           }}
         >
           <span className="nav-icon">⌂</span>
-          <span>Home</span>
+          <span>{t('home')}</span>
         </button>
 
         <button
@@ -727,7 +879,7 @@ if (selectedMember) {
           }}
         >
           <span className="nav-icon">♙</span>
-          <span>Members</span>
+          <span>{t('members')}</span>
         </button>
 
         <button
@@ -735,7 +887,7 @@ if (selectedMember) {
           onClick={() => setShowExpenseModal(true)}
         >
           <span className="add-nav-button">+</span>
-          <span>Add Expense</span>
+          <span>{t('addExpense')}</span>
         </button>
 
         <button
@@ -746,7 +898,7 @@ if (selectedMember) {
           }}
         >
           <span className="nav-icon">▥</span>
-          <span>Reports</span>
+          <span>{t('reports')}</span>
         </button>
 
         <button
@@ -757,7 +909,7 @@ if (selectedMember) {
           }}
         >
           <span className="nav-icon">⚙</span>
-          <span>Settings</span>
+          <span>{t('settings')}</span>
         </button>
 
       </nav>
